@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="pt-PT"><head><meta charset="utf-8"><title>Guia</title><meta name="robots" content="noindex,nofollow,noarchive"><meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icone-180.png"><link rel="icon" href="icone-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Guia">
+<style>:root{color-scheme:light dark}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0;min-height:100svh;display:grid;align-content:center;padding:32px 24px;font:18px/1.5 system-ui,sans-serif;background:light-dark(#fff,#15181a);color:light-dark(#14191c,#f3f5f6)}main{max-width:420px;width:100%;margin:auto}h1{font-size:34px;line-height:1.1;margin:0 0 16px}p{margin:0 0 16px}label{display:block;font-weight:600}input[type=text]{width:100%;font:inherit;padding:13px;border:1px solid #7b868c;border-radius:8px;margin:6px 0 14px;background:transparent;color:inherit}.c{font-weight:400;display:flex;gap:10px;align-items:center;margin-bottom:18px}.c input{width:22px;height:22px}button{font:600 18px system-ui,sans-serif;padding:13px 24px;border:0;border-radius:26px;background:light-dark(#2b3a42,#c9d6dc);color:light-dark(#fff,#14191c)}progress{width:100%;height:10px;accent-color:light-dark(#2b3a42,#c9d6dc)}#er{color:light-dark(#b3122c,#ff9aa8);font-weight:600}ol{padding-left:22px;margin:0 0 16px}</style></head>
+<body><main><h1>Guia</h1>
+<div id="inst" hidden><p><b>Primeiro, ponham o guia no ecrã principal:</b></p><ol id="como"></ol><p>Depois abram sempre pelo ícone. O que apontarem aqui no navegador pode não passar para lá.</p><p><button type="button" id="ja">Continuar aqui na mesma</button></p></div>
+<div id="cx"><p id="es" role="status">A guardar o guia neste telemóvel…</p><progress id="pr" max="1" value="0"></progress></div>
+<form id="f" hidden autocomplete="off"><label for="p">Palavra-passe</label><input type="text" id="p" autocapitalize="none" autocorrect="off" autocomplete="off" spellcheck="false" enterkeyhint="go"><label class="c"><input type="checkbox" id="l" checked>Não voltar a pedir neste telemóvel</label><button>Abrir o guia</button></form>
+<p id="er" role="alert" hidden></p><p id="no" hidden><button type="button" id="ot">Tentar outra vez</button></p></main>
+<script>
+(()=>{
+const G={"f": ["guia-75ab49a24be7-0.bin", "guia-75ab49a24be7-1.bin", "guia-75ab49a24be7-2.bin"], "t": [4194304, 4194304, 2854290], "n": 11242898, "s": "0aThteY8Mc0DHfeFq5HLxA==", "i": 600000},$=i=>document.getElementById(i),b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const erro=t=>{$('er').textContent=t;$('er').hidden=!t};
+const bd=new Promise((r,j)=>{const q=indexedDB.open('guia-chave',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});
+const chave=async v=>{const d=await bd;return new Promise((r,j)=>{const t=d.transaction('k',v===undefined?'readonly':'readwrite'),o=t.objectStore('k'),q=v===undefined?o.get('k'):v===null?o.delete('k'):o.put(v,'k');t.oncomplete=()=>r(q.result);t.onerror=()=>j(t.error)})};
+/* o guia cifrado vem em partes, para se poder retomar; a versão antiga só sai depois de a nova estar completa */
+const bo=new Promise((r,j)=>{const q=indexedDB.open('guia-offline',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});
+const faz=async(m,f)=>{const d=await bo;return new Promise((r,j)=>{const t=d.transaction('f',m),q=f(t.objectStore('f'));t.oncomplete=()=>r(q?.result);t.onerror=t.onabort=()=>j(t.error)})};
+const le=k=>faz('readonly',s=>s.get(k)),poe=(k,v)=>faz('readwrite',s=>s.put(v,k));
+const junta=async F=>{const P=[];for(const f of F){const r=await le('d/'+f);if(!r)return null;P.push(r)}return new Blob(P).arrayBuffer()};
+const traz=async()=>{
+ const pronto=await junta(G.f);if(pronto)return pronto;
+ const velha=await le('completa');
+ try{
+  let n=0;for(let i=0;i<G.f.length;i++){const f=G.f[i];
+   if(!await le('d/'+f)){const x=await fetch(f,{cache:'no-store'});if(!x.ok)throw Error('http '+x.status);const L=x.body.getReader(),P=[];let m=0;for(;;){const{done,value}=await L.read();if(done)break;P.push(value);m+=value.length;$('pr').value=(n+m)/G.n}
+    if(m!==G.t[i])throw Error('incompleto');await poe('d/'+f,await new Blob(P).arrayBuffer())}
+   n+=G.t[i];$('pr').value=n/G.n}
+  await poe('completa',G.f);const K=await faz('readonly',s=>s.getAllKeys());await faz('readwrite',s=>{for(const k of K)if(k.startsWith('d/')&&!G.f.includes(k.slice(2)))s.delete(k)});
+  return junta(G.f)
+ }catch(e){const b=velha&&await junta(velha);if(b)return b;throw e}
+};
+const deriva=async s=>crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:b64(G.s),iterations:G.i},await crypto.subtle.importKey('raw',new TextEncoder().encode(s.toLowerCase().replace(/[^a-z]/g,'')),'PBKDF2',false,['deriveKey']),{name:'AES-GCM',length:256},false,['decrypt']);
+const abre=async(k,b)=>{const u=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(0,12)},k,b.slice(12));return new Response(new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'))).text()};
+const mostra=h=>{document.open();document.write(h);document.close()};
+const posto=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+(async()=>{
+ const ios=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),and=/Android/.test(navigator.userAgent);
+ if(!posto&&(ios||and)&&!sessionStorage.getItem('aqui')){
+  for(const t of ios?['Abram esta página no Safari.','Toquem no botão Partilhar.','Escolham “Adicionar ao ecrã principal”.']:['Abram esta página no Chrome.','Toquem no menu ⋮, em cima à direita.','Escolham “Adicionar ao ecrã principal” ou “Instalar app”.']){const l=document.createElement('li');l.textContent=t;$('como').append(l)}
+  $('inst').hidden=false;$('cx').hidden=true;await new Promise(r=>$('ja').onclick=r);sessionStorage.setItem('aqui','1');$('inst').hidden=true;$('cx').hidden=false}
+ if(!window.crypto?.subtle||!window.DecompressionStream||!navigator.serviceWorker)throw Error('antigo');
+ const sw=navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{if(r.active)r.update().catch(()=>{})}).then(()=>navigator.serviceWorker.ready);
+ navigator.storage?.persist?.().catch(()=>{});
+ const b=await traz();
+ let k=await chave().catch(()=>null),h;
+ if(k)try{h=await abre(k,b)}catch{await chave(null).catch(()=>{})}
+ if(h)return mostra(h);
+ await Promise.race([sw,new Promise((_,j)=>setTimeout(()=>j(Error('sw')),20000))]);
+ $('es').textContent='O guia está guardado neste telemóvel e já abre sem internet.';$('pr').hidden=true;$('f').hidden=false;
+ $('f').onsubmit=async e=>{e.preventDefault();erro('');const t=$('f').querySelector('button');t.disabled=true;t.textContent='A abrir…';
+  try{const k=await deriva($('p').value),h=await abre(k,b);if($('l').checked)await chave(k).catch(()=>{});mostra(h)}catch{erro('A palavra-passe não está certa. Os hífenes e as maiúsculas não contam.');t.disabled=false;t.textContent='Abrir o guia'}}
+})().catch(e=>{console.error(e);$('cx').hidden=true;$('no').hidden=false;erro(e.message==='antigo'?'Este navegador é antigo ou está em modo privado. Atualizem o telemóvel ou abram no Safari ou no Chrome.':'O guia ainda não ficou guardado. Liguem-se à internet e tentem outra vez.')});
+$('ot').onclick=()=>location.reload();
+})();
+</script></body></html>
