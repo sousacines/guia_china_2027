@@ -1,5 +1,5 @@
-/* versão 66ed6c3d1069. Usa IndexedDB e não Cache: outra app no mesmo endereço (Wanderboard) apaga as caches que não são dela */
-const V='e/66ed6c3d1069/',F=['','manifest.webmanifest','icone-180.png','icone-192.png','icone-512.png'];
+/* versão b9b500d16620. Usa IndexedDB e não Cache: outra app no mesmo endereço (Wanderboard) apaga as caches que não são dela */
+const V='e/b9b500d16620/',F=['','manifest.webmanifest','icone-180.png','icone-192.png','icone-512.png'];
 const bd=()=>new Promise((r,j)=>{const q=indexedDB.open('guia-offline',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});
 const faz=async(m,f)=>{const d=await bd();try{return await new Promise((r,j)=>{const t=d.transaction('f',m),q=f(t.objectStore('f'));t.oncomplete=()=>r(q?.result);t.onerror=t.onabort=()=>j(t.error)})}finally{d.close()}};
 self.addEventListener('install',e=>e.waitUntil((async()=>{
