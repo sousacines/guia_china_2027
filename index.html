@@ -10,7 +10,7 @@
 <p id="er" role="alert" hidden></p><p id="no" hidden><button type="button" id="ot">Tentar outra vez</button></p></main>
 <script>
 (()=>{
-const G={"f": ["guia-337f843d7205-0.bin", "guia-337f843d7205-1.bin", "guia-337f843d7205-2.bin", "guia-337f843d7205-3.bin"], "t": [4194304, 4194304, 4194304, 1567560], "n": 14150472, "s": "0aThteY8Mc0DHfeFq5HLxA==", "i": 600000},$=i=>document.getElementById(i),b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const G={"f": ["guia-57b81860afbd-0.bin", "guia-57b81860afbd-1.bin", "guia-57b81860afbd-2.bin", "guia-57b81860afbd-3.bin"], "t": [4194304, 4194304, 4194304, 1570391], "n": 14153303, "s": "0aThteY8Mc0DHfeFq5HLxA==", "i": 600000},$=i=>document.getElementById(i),b64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 const erro=t=>{$('er').textContent=t;$('er').hidden=!t};
 const bd=new Promise((r,j)=>{const q=indexedDB.open('guia-chave',1);q.onupgradeneeded=()=>q.result.createObjectStore('k');q.onsuccess=()=>r(q.result);q.onerror=()=>j(q.error)});
 const chave=async v=>{const d=await bd;return new Promise((r,j)=>{const t=d.transaction('k',v===undefined?'readonly':'readwrite'),o=t.objectStore('k'),q=v===undefined?o.get('k'):v===null?o.delete('k'):o.put(v,'k');t.oncomplete=()=>r(q.result);t.onerror=()=>j(t.error)})};
